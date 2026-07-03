@@ -3,7 +3,7 @@ name: Continuous Integration
 on: 
   pull_request:
   push:
-    branches: [ "main" ] # Boa prática: define em quais branches o push ativa a pipeline
+    branches: [ "main" ]
 
 jobs:
   continuous-integration:
@@ -18,17 +18,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18' # Aqui você define a versão do Node (ex: 18, 20, lts)
+          node-version: '18'
 
-      # 3. Instalando e testando o Nginx via Shell Script (Puro Linux!)
-      - name: Install and Configure Nginx
+      # 3. Instalando, configurando o Nginx e movendo o arquivo
+      - name: Install, Configure and Deploy to Nginx
         run: |
           echo "Atualizando pacotes e instalando o Nginx..."
           sudo apt-get update && sudo apt-get install -y nginx
           
+          echo "Movendo o arquivo HTML do projeto para o diretório do Nginx..."
+          # O caminho 'pipelineExpl/...' assume que essa pasta está na raiz do repositório Git
+          sudo cp pipelineExpl/htmlProjectCSS-DIO.html /var/www/html/index.html
+          
+          echo "Verificando se o arquivo foi copiado com sucesso..."
+          ls -la /var/www/html
+          
+          echo "Reiniciando o Nginx para garantir a atualização..."
+          sudo systemctl restart nginx
+          
           echo "Verificando o status do serviço..."
           sudo systemctl status nginx | grep "active (running)"
           
-          echo "Nginx instalado e rodando com sucesso no runner!"
-
-          
+          echo "Nginx instalado, configurado e HTML atualizado com sucesso!"
