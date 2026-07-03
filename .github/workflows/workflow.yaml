@@ -1,0 +1,34 @@
+name: Continuous Integration
+
+on: 
+  pull_request:
+  push:
+    branches: [ "main" ] # Boa prática: define em quais branches o push ativa a pipeline
+
+jobs:
+  continuous-integration:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Baixa o código do seu repositório para a máquina virtual Linux
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Configura o ambiente Node.js corretamente
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18' # Aqui você define a versão do Node (ex: 18, 20, lts)
+
+      # 3. Instalando e testando o Nginx via Shell Script (Puro Linux!)
+      - name: Install and Configure Nginx
+        run: |
+          echo "Atualizando pacotes e instalando o Nginx..."
+          sudo apt-get update && sudo apt-get install -y nginx
+          
+          echo "Verificando o status do serviço..."
+          sudo systemctl status nginx | grep "active (running)"
+          
+          echo "Nginx instalado e rodando com sucesso no runner!"
+
+          
